@@ -1,0 +1,23 @@
+name: New Guide Request
+description: Suggest a self-hosted service, Docker Compose recipe, or hardware guide to add.
+labels: ["enhancement"]
+body:
+  - type: input
+    id: service
+    attributes:
+      label: Service or Topic
+      placeholder: e.g. Immich, Homepage, Tailscale
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Project / Documentation URL
+      placeholder: https://...
+  - type: textarea
+    id: details
+    attributes:
+      label: Notes or Requirements
+      description: Anything helpful to cover (hardware acceleration, reverse proxy, environment setup, etc.).
+    validations:
+      required: true

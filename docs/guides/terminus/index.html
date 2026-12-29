@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try {
+        const stored = localStorage.getItem('color-scheme');
+        if (stored === 'light' || stored === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = stored;
+        }
+      } catch (_) {}
+    </script>
+    <title>Terminus (TRMNL BYOS) | Home Lab - Guides</title>
+    <meta name="description" content="Self-hosted Bring Your Own Server (BYOS) backend for TRMNL e-ink dashboards using Hanami, Sidekiq, PostgreSQL, and Valkey.">
+    <link rel="icon" type="image/png" href="../../images/light.png">
+    <link rel="stylesheet" href="../../styles.css">
+    <script src="../../theme.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <div class="brand">
+          <a class="brand-avatar-link" href="https://www.mariozaizar.com/" aria-label="Mario Zaizar main site" title="mariozaizar.com">
+            <img
+              class="brand-icon theme-img-light"
+              src="../../images/light.png"
+              alt="Mario Zaizar"
+              width="32"
+              height="32"
+              decoding="async"
+            >
+            <img
+              class="brand-icon theme-img-dark"
+              src="../../images/dark.png"
+              alt="Mario Zaizar"
+              width="32"
+              height="32"
+              decoding="async"
+            >
+          </a>
+          <a class="brand-title-link" href="../../index.html">Home Lab</a>
+        </div>
+
+        <nav class="nav-actions" aria-label="Primary">
+          <a class="nav-sponsor" href="https://github.com/sponsors/mariozaizar">
+            <svg class="sponsor-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+            </svg>
+            <span>Sponsor</span>
+          </a>
+
+          <div class="nav-icons">
+            <button type="button" id="theme-toggle" class="icon-button" title="Toggle color theme">
+              <span class="theme-option theme-option-to-dark">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <span class="sr-only">Switch to dark theme</span>
+              </span>
+              <span class="theme-option theme-option-to-light">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 2v2"></path>
+                  <path d="M12 20v2"></path>
+                  <path d="m4.93 4.93 1.41 1.41"></path>
+                  <path d="m17.66 17.66 1.41 1.41"></path>
+                  <path d="M2 12h2"></path>
+                  <path d="M20 12h2"></path>
+                  <path d="m6.34 17.66-1.41 1.41"></path>
+                  <path d="m19.07 4.93-1.41 1.41"></path>
+                </svg>
+                <span class="sr-only">Switch to light theme</span>
+              </span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="container guide-main">
+        <article class="guide-layout prose">
+          <aside class="warning-callout warning-callout-top" aria-label="Disclaimer">
+            <strong>Disclaimer:</strong> Guides and configurations are provided as-is for educational and personal home lab use. Review settings before deploying, secure your own credentials, and only run security tools on networks and devices you own or have permission to test.
+          </aside>
+          <h1 id="terminus-trmnl-byos">Terminus (TRMNL BYOS)</h1>
+<p><a href="https://github.com/usetrmnl/terminus/" rel="noopener noreferrer">Terminus</a> is the open-source Bring Your Own Server (BYOS) backend for TRMNL e-ink displays (Hanami web, Sidekiq worker, PostgreSQL, and Valkey).</p>
+<div class="code-block"><div class="code-header"><a class="code-label code-label-link" href="https://github.com/mariozaizar/home-lab/blob/main/guides/terminus/terminus.yaml" rel="noopener noreferrer">guides/terminus/terminus.yaml</a><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code><span class="tok-comment"># Repo: https://github.com/usetrmnl/terminus/</span>
+<span class="tok-comment"># Docs: https://docs.trmnl.com/go/diy/byos</span>
+<span class="tok-comment"># Generate unique 32-byte hex secrets with: openssl rand -hex 32</span>
+<span class="tok-key">name</span><span class="tok-punct">:</span> <span class="tok-str">&quot;terminus&quot;</span>
+
+<span class="tok-key">services</span><span class="tok-punct">:</span>
+  <span class="tok-key">init-certificates</span><span class="tok-punct">:</span>
+    <span class="tok-key">image</span><span class="tok-punct">:</span> ghcr.io/usetrmnl/terminus:latest
+    <span class="tok-key">user</span><span class="tok-punct">:</span> root
+    <span class="tok-key">environment</span><span class="tok-punct">:</span>
+      <span class="tok-key">CERTIFICATE_URLS</span><span class="tok-punct">:</span> <span class="tok-str">&quot;https://developers.cloudflare.com/ssl/static/origin_ca_ecc_root.pem,https://developers.cloudflare.com/ssl/static/origin_ca_rsa_root.pem&quot;</span>
+    <span class="tok-key">volumes</span><span class="tok-punct">:</span>
+      <span class="tok-punct">-</span> <span class="tok-key">certificates</span><span class="tok-punct">:</span>/etc/ssl/certs
+    <span class="tok-key">entrypoint</span><span class="tok-punct">:</span> [&quot;/bin/bash&quot;, &quot;-c&quot;]
+    <span class="tok-key">command</span><span class="tok-punct">:</span> scripts/docker/install-certificates
+    <span class="tok-key">restart</span><span class="tok-punct">:</span> <span class="tok-str">&quot;no&quot;</span>
+
+  <span class="tok-key">web</span><span class="tok-punct">:</span>
+    <span class="tok-key">init</span><span class="tok-punct">:</span> <span class="tok-bool">true</span>
+    <span class="tok-key">image</span><span class="tok-punct">:</span> ghcr.io/usetrmnl/terminus:latest
+    <span class="tok-key">environment</span><span class="tok-punct">:</span>
+      <span class="tok-key">HANAMI_PORT</span><span class="tok-punct">:</span> <span class="tok-num">2300</span>
+      <span class="tok-key">API_URI</span><span class="tok-punct">:</span> https://terminus.example.com
+      <span class="tok-key">APP_SECRET</span><span class="tok-punct">:</span> change_me_64_char_hex_secret
+      <span class="tok-key">APP_SETUP</span><span class="tok-punct">:</span> <span class="tok-bool">true</span>
+      <span class="tok-key">DATABASE_URL</span><span class="tok-punct">:</span> postgres://postgres:change_me_postgres_password@database:5432/terminus
+      <span class="tok-key">KEYVALUE_URL</span><span class="tok-punct">:</span> redis://:change_me_valkey_password@keyvalue:6379/0
+    <span class="tok-key">ports</span><span class="tok-punct">:</span>
+      <span class="tok-punct">-</span> <span class="tok-str">&quot;2300:2300&quot;</span>
+      <span class="tok-punct">-</span> <span class="tok-str">&quot;3000:3000&quot;</span>
+    <span class="tok-key">restart</span><span class="tok-punct">:</span> unless-stopped
+    <span class="tok-key">volumes</span><span class="tok-punct">:</span>
+      <span class="tok-punct">-</span> <span class="tok-key">certificates</span><span class="tok-punct">:</span>/etc/ssl/certs
+      <span class="tok-punct">-</span> <span class="tok-key">web-uploads</span><span class="tok-punct">:</span>/app/public/uploads
+    <span class="tok-key">depends_on</span><span class="tok-punct">:</span>
+      <span class="tok-key">init-certificates</span><span class="tok-punct">:</span>
+        <span class="tok-key">condition</span><span class="tok-punct">:</span> service_completed_successfully
+      <span class="tok-key">database</span><span class="tok-punct">:</span>
+        <span class="tok-key">condition</span><span class="tok-punct">:</span> service_healthy
+      <span class="tok-key">keyvalue</span><span class="tok-punct">:</span>
+        <span class="tok-key">condition</span><span class="tok-punct">:</span> service_healthy
+    <span class="tok-key">healthcheck</span><span class="tok-punct">:</span>
+      <span class="tok-key">test</span><span class="tok-punct">:</span> [&quot;CMD-SHELL&quot;, &quot;curl --fail --silent http://localhost:2300/up&quot;]
+      <span class="tok-key">interval</span><span class="tok-punct">:</span> 30s
+      <span class="tok-key">timeout</span><span class="tok-punct">:</span> 10s
+      <span class="tok-key">retries</span><span class="tok-punct">:</span> <span class="tok-num">3</span>
+      <span class="tok-key">start_period</span><span class="tok-punct">:</span> 45s
+    <span class="tok-key">deploy</span><span class="tok-punct">:</span>
+      <span class="tok-key">resources</span><span class="tok-punct">:</span>
+        <span class="tok-key">limits</span><span class="tok-punct">:</span>
+          <span class="tok-key">memory</span><span class="tok-punct">:</span> 1G
+          <span class="tok-key">cpus</span><span class="tok-punct">:</span> <span class="tok-str">&quot;1.0&quot;</span>
+
+  <span class="tok-key">worker</span><span class="tok-punct">:</span>
+    <span class="tok-key">init</span><span class="tok-punct">:</span> <span class="tok-bool">true</span>
+    <span class="tok-key">image</span><span class="tok-punct">:</span> ghcr.io/usetrmnl/terminus:latest
+    <span class="tok-key">environment</span><span class="tok-punct">:</span>
+      <span class="tok-key">HANAMI_PORT</span><span class="tok-punct">:</span> <span class="tok-num">2300</span>
+      <span class="tok-key">API_URI</span><span class="tok-punct">:</span> https://terminus.example.com
+      <span class="tok-key">APP_SECRET</span><span class="tok-punct">:</span> change_me_64_char_hex_secret
+      <span class="tok-key">DATABASE_URL</span><span class="tok-punct">:</span> postgres://postgres:change_me_postgres_password@database:5432/terminus
+      <span class="tok-key">KEYVALUE_URL</span><span class="tok-punct">:</span> redis://:change_me_valkey_password@keyvalue:6379/0
+    <span class="tok-key">command</span><span class="tok-punct">:</span> bundle exec sidekiq -r ./config/sidekiq.rb
+    <span class="tok-key">restart</span><span class="tok-punct">:</span> unless-stopped
+    <span class="tok-key">volumes</span><span class="tok-punct">:</span>
+      <span class="tok-punct">-</span> <span class="tok-key">certificates</span><span class="tok-punct">:</span>/etc/ssl/certs
+      <span class="tok-punct">-</span> <span class="tok-key">web-uploads</span><span class="tok-punct">:</span>/app/public/uploads
+    <span class="tok-key">depends_on</span><span class="tok-punct">:</span>
+      <span class="tok-key">web</span><span class="tok-punct">:</span>
+        <span class="tok-key">condition</span><span class="tok-punct">:</span> service_healthy
+    <span class="tok-key">healthcheck</span><span class="tok-punct">:</span>
+      <span class="tok-key">test</span><span class="tok-punct">:</span> [&quot;CMD&quot;, &quot;pgrep&quot;, &quot;-f&quot;, &quot;sidekiq&quot;]
+      <span class="tok-key">interval</span><span class="tok-punct">:</span> 30s
+      <span class="tok-key">timeout</span><span class="tok-punct">:</span> 10s
+      <span class="tok-key">retries</span><span class="tok-punct">:</span> <span class="tok-num">3</span>
+      <span class="tok-key">start_period</span><span class="tok-punct">:</span> 45s
+    <span class="tok-key">deploy</span><span class="tok-punct">:</span>
+      <span class="tok-key">resources</span><span class="tok-punct">:</span>
+        <span class="tok-key">limits</span><span class="tok-punct">:</span>
+          <span class="tok-key">memory</span><span class="tok-punct">:</span> 1G
+          <span class="tok-key">cpus</span><span class="tok-punct">:</span> <span class="tok-str">&quot;1.0&quot;</span>
+
+  <span class="tok-key">database</span><span class="tok-punct">:</span>
+    <span class="tok-key">image</span><span class="tok-punct">:</span> postgres:18.3-alpine
+    <span class="tok-key">environment</span><span class="tok-punct">:</span>
+      <span class="tok-key">POSTGRES_USER</span><span class="tok-punct">:</span> postgres
+      <span class="tok-key">POSTGRES_DB</span><span class="tok-punct">:</span> terminus
+      <span class="tok-key">POSTGRES_PASSWORD</span><span class="tok-punct">:</span> change_me_postgres_password
+    <span class="tok-key">ports</span><span class="tok-punct">:</span>
+      <span class="tok-punct">-</span> <span class="tok-str">&quot;6432:5432&quot;</span>
+    <span class="tok-key">volumes</span><span class="tok-punct">:</span>
+      <span class="tok-punct">-</span> <span class="tok-key">database-data</span><span class="tok-punct">:</span>/var/lib/postgresql
+    <span class="tok-key">command</span><span class="tok-punct">:</span> -p 5432
+    <span class="tok-key">restart</span><span class="tok-punct">:</span> unless-stopped
+    <span class="tok-key">healthcheck</span><span class="tok-punct">:</span>
+      <span class="tok-key">test</span><span class="tok-punct">:</span> [&quot;CMD-SHELL&quot;, &quot;pg_isready --username postgres --dbname terminus --port 5432&quot;]
+      <span class="tok-key">interval</span><span class="tok-punct">:</span> 10s
+      <span class="tok-key">timeout</span><span class="tok-punct">:</span> 5s
+      <span class="tok-key">retries</span><span class="tok-punct">:</span> <span class="tok-num">3</span>
+    <span class="tok-key">deploy</span><span class="tok-punct">:</span>
+      <span class="tok-key">resources</span><span class="tok-punct">:</span>
+        <span class="tok-key">limits</span><span class="tok-punct">:</span>
+          <span class="tok-key">memory</span><span class="tok-punct">:</span> 2G
+          <span class="tok-key">cpus</span><span class="tok-punct">:</span> <span class="tok-str">&quot;1.0&quot;</span>
+
+  <span class="tok-key">keyvalue</span><span class="tok-punct">:</span>
+    <span class="tok-key">image</span><span class="tok-punct">:</span> valkey/valkey:9-alpine
+    <span class="tok-key">ports</span><span class="tok-punct">:</span>
+      <span class="tok-punct">-</span> <span class="tok-str">&quot;7379:6379&quot;</span>
+    <span class="tok-key">command</span><span class="tok-punct">:</span> &gt;
+      valkey-server
+      --requirepass change_me_valkey_password
+      --maxmemory 512mb
+      --maxmemory-policy noeviction
+      --port 6379
+    <span class="tok-key">restart</span><span class="tok-punct">:</span> unless-stopped
+    <span class="tok-key">volumes</span><span class="tok-punct">:</span>
+      <span class="tok-punct">-</span> <span class="tok-key">keyvalue-data</span><span class="tok-punct">:</span>/data
+    <span class="tok-key">healthcheck</span><span class="tok-punct">:</span>
+      <span class="tok-key">test</span><span class="tok-punct">:</span> [&quot;CMD-SHELL&quot;, &quot;redis-cli -a change_me_valkey_password -p 6379 ping || exit 1&quot;]
+      <span class="tok-key">interval</span><span class="tok-punct">:</span> 10s
+      <span class="tok-key">timeout</span><span class="tok-punct">:</span> 5s
+      <span class="tok-key">retries</span><span class="tok-punct">:</span> <span class="tok-num">3</span>
+      <span class="tok-key">start_period</span><span class="tok-punct">:</span> 2s
+    <span class="tok-key">deploy</span><span class="tok-punct">:</span>
+      <span class="tok-key">resources</span><span class="tok-punct">:</span>
+        <span class="tok-key">limits</span><span class="tok-punct">:</span>
+          <span class="tok-key">memory</span><span class="tok-punct">:</span> 512M
+          <span class="tok-key">cpus</span><span class="tok-punct">:</span> <span class="tok-str">&quot;0.5&quot;</span>
+
+<span class="tok-key">volumes</span><span class="tok-punct">:</span>
+  <span class="tok-key">database-data</span><span class="tok-punct">:</span>
+  <span class="tok-key">keyvalue-data</span><span class="tok-punct">:</span>
+  <span class="tok-key">web-uploads</span><span class="tok-punct">:</span>
+  <span class="tok-key">certificates</span><span class="tok-punct">:</span></code></pre></div>
+<aside class="info-callout" aria-label="Notes"><p class="callout-title"><strong>Notes</strong></p><ul><li>Generate distinct 32-byte hex secrets (<code>openssl rand -hex 32</code>) for <code>APP_SECRET</code>, <code>POSTGRES_PASSWORD</code>, and <code>VALKEY_PASSWORD</code>.</li><li>PostgreSQL (<code>6432</code>) and Valkey (<code>7379</code>) use non-default host ports to avoid conflicts with local databases.</li><li>The <code>init-certificates</code> helper container installs Cloudflare Origin CA root certificates into the shared volume before <code>web</code> starts.</li></ul></aside>
+<h2 id="references">References</h2>
+<ul><li><a href="https://github.com/usetrmnl/terminus/" rel="noopener noreferrer">Terminus GitHub Repository</a></li><li><a href="https://docs.trmnl.com/go/diy/byos" rel="noopener noreferrer">TRMNL BYOS Documentation</a></li></ul>
+          <div class="guide-tags" aria-label="Tags"><span class="card-badge">utilities</span><span class="card-badge">docker</span><span class="card-badge">trmnl</span><span class="card-badge">eink</span><span class="card-badge">dashboard</span><span class="card-badge">postgres</span><span class="card-badge">valkey</span><span class="card-badge">usetrmnl</span></div>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-bar">
+        <p style="margin: 0;">&copy; 2026 <a href="https://www.mariozaizar.com/">Mario Zaizar</a></p>
+        <div class="footer-links">
+          <a class="icon-button" href="https://github.com/mariozaizar/home-lab" aria-label="GitHub repository" title="View on GitHub">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

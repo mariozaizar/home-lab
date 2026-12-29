@@ -1,0 +1,15 @@
+services:
+  stirling-pdf:
+    image: stirlingtools/stirling-pdf:latest
+    container_name: stirling-pdf
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./tessdata:/usr/share/tessdata
+      - ./configs:/configs
+      - ./logs:/logs
+      - ./pipeline:/pipeline
+    environment:
+      - SECURITY_ENABLELOGIN=true
+      - LANGS=en_US
+    restart: unless-stopped

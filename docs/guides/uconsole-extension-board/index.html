@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try {
+        const stored = localStorage.getItem('color-scheme');
+        if (stored === 'light' || stored === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = stored;
+        }
+      } catch (_) {}
+    </script>
+    <title>ClockworkPi uConsole All-in-One Board | Home Lab - Guides</title>
+    <meta name="description" content="Configure RTC, RTL-SDR (SDR++), GPS (gpsd + Viking), and Meshtasticd LoRa on the HackerGadgets uConsole extension board (CM4 &amp; CM5).">
+    <link rel="icon" type="image/png" href="../../images/light.png">
+    <link rel="stylesheet" href="../../styles.css">
+    <script src="../../theme.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <div class="brand">
+          <a class="brand-avatar-link" href="https://www.mariozaizar.com/" aria-label="Mario Zaizar main site" title="mariozaizar.com">
+            <img
+              class="brand-icon theme-img-light"
+              src="../../images/light.png"
+              alt="Mario Zaizar"
+              width="32"
+              height="32"
+              decoding="async"
+            >
+            <img
+              class="brand-icon theme-img-dark"
+              src="../../images/dark.png"
+              alt="Mario Zaizar"
+              width="32"
+              height="32"
+              decoding="async"
+            >
+          </a>
+          <a class="brand-title-link" href="../../index.html">Home Lab</a>
+        </div>
+
+        <nav class="nav-actions" aria-label="Primary">
+          <a class="nav-sponsor" href="https://github.com/sponsors/mariozaizar">
+            <svg class="sponsor-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+            </svg>
+            <span>Sponsor</span>
+          </a>
+
+          <div class="nav-icons">
+            <button type="button" id="theme-toggle" class="icon-button" title="Toggle color theme">
+              <span class="theme-option theme-option-to-dark">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <span class="sr-only">Switch to dark theme</span>
+              </span>
+              <span class="theme-option theme-option-to-light">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 2v2"></path>
+                  <path d="M12 20v2"></path>
+                  <path d="m4.93 4.93 1.41 1.41"></path>
+                  <path d="m17.66 17.66 1.41 1.41"></path>
+                  <path d="M2 12h2"></path>
+                  <path d="M20 12h2"></path>
+                  <path d="m6.34 17.66-1.41 1.41"></path>
+                  <path d="m19.07 4.93-1.41 1.41"></path>
+                </svg>
+                <span class="sr-only">Switch to light theme</span>
+              </span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="container guide-main">
+        <article class="guide-layout prose">
+          <aside class="warning-callout warning-callout-top" aria-label="Disclaimer">
+            <strong>Disclaimer:</strong> Guides and configurations are provided as-is for educational and personal home lab use. Review settings before deploying, secure your own credentials, and only run security tools on networks and devices you own or have permission to test.
+          </aside>
+          <h1 id="clockworkpi-uconsole-all-in-one-board">ClockworkPi uConsole All-in-One Board</h1>
+<p>Complete setup guide for the HackerGadgets RTL-SDR / LoRa / GPS / RTC / USB Hub All-in-One extension board on a ClockworkPi uConsole running Rex&#x27;s ported Debian Bookworm image.</p>
+<blockquote><p><strong>Hardware Warning:</strong> Always connect the corresponding antenna before powering on or transmitting with SDR or LoRa. Operating a transmitter without an antenna can reflect RF energy back into the radio frontend and damage it.</p></blockquote>
+<h2 id="1-os-installation">1. OS Installation</h2>
+<ol><li>Download Rex&#x27;s ported Bookworm image (<code>ClockworkPi-Bookworm-6.12.y</code> or <code>6.6.y</code>) from the ClockworkPi forum.</li><li>Flash it to a microSD card using Raspberry Pi Imager (select Raspberry Pi 4 for CM4).</li></ol>
+<h2 id="2-real-time-clock-rtc">2. Real Time Clock (RTC)</h2>
+<p>Edit <code>/boot/firmware/config.txt</code> and add the matching block:</p>
+<p><strong>For CM4:</strong></p>
+<div class="code-block"><div class="code-header"><span class="code-label">ini</span><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code># RTC
+dtparam=i2c_arm=on
+dtoverlay=i2c-rtc,pcf85063a</code></pre></div>
+<p><strong>For CM5:</strong></p>
+<div class="code-block"><div class="code-header"><span class="code-label">ini</span><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code># RTC (disable CM5 internal RTC and remap i2c0 to GPIO38/39)
+dtparam=rtc=off
+dtoverlay=i2c-rtc,pcf85063a,i2c_csi_dsi0</code></pre></div>
+<p>Reboot and verify:</p>
+<div class="code-block"><div class="code-header"><span class="code-label">sh</span><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code>sudo hwclock -r</code></pre></div>
+<p>If no output appears, verify the coin-cell battery orientation (some kits ship with the battery inserted backwards).</p>
+<h2 id="3-software-defined-radio-rtl-sdr-sdr">3. Software Defined Radio (RTL-SDR &amp; SDR++)</h2>
+<p>Connect the antenna to the <code>SDR</code> IPEX connector, then install SDR++:</p>
+<div class="code-block"><div class="code-header"><span class="code-label">sh</span><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code>sudo apt install sdrpp
+sudo reboot</code></pre></div>
+<p>Launch <code>sdrpp</code> from the terminal or application menu:</p>
+<ol><li>Under <strong>Source</strong>, choose <code>RTL-SDR</code> and verify your device (<code>Generic RTL OEM</code>) is selected.</li><li>Under <strong>Radio</strong>, choose <code>WFM</code> for FM broadcast testing.</li><li>Tune to a local FM station (for example <code>97.300</code> or <code>106.900</code> MHz) and click <strong>Play</strong>.</li></ol>
+<h2 id="4-gps-gpsd-viking-maps">4. GPS, gpsd &amp; Viking Maps</h2>
+<p>Enable UART in <code>/boot/firmware/config.txt</code>:</p>
+<ul><li><strong>CM4:</strong> <code>enable_uart=1</code></li><li><strong>CM5:</strong> <code>dtparam=uart0</code></li></ul>
+<p>On <strong>CM4</strong>, also edit <code>/boot/firmware/cmdline.txt</code> and remove <code>console=serial0,115200</code> so the serial console does not interfere with NMEA GPS output. Reboot and connect the GPS antenna.</p>
+<p>Test raw NMEA output (use <code>/dev/ttyAMA0</code> on CM5):</p>
+<div class="code-block"><div class="code-header"><span class="code-label">sh</span><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code>sudo apt install minicom
+sudo minicom -D /dev/ttyS0 -b 9600
+# Exit minicom: Ctrl+A, then Q</code></pre></div>
+<h3 id="run-gpsd-as-a-systemd-service-for-viking">Run gpsd as a systemd Service for Viking</h3>
+<div class="code-block"><div class="code-header"><span class="code-label">sh</span><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code>sudo apt install gpsd gpsd-clients
+sudo systemctl stop gpsd.socket
+sudo systemctl disable gpsd.socket</code></pre></div>
+<p>Create <code>/etc/systemd/system/gpsd-serial0.service</code>:</p>
+<div class="code-block"><div class="code-header"><span class="code-label">ini</span><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code>[Unit]
+Description=GPSD service for /dev/serial0
+Requires=sys-devices-serial0.device
+After=network.target
+
+[Service]
+ExecStart=/usr/sbin/gpsd -N -n /dev/serial0 -F /var/run/gpsd.sock
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target</code></pre></div>
+<p>Enable and verify:</p>
+<div class="code-block"><div class="code-header"><span class="code-label">sh</span><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code>sudo systemctl daemon-reexec
+sudo systemctl enable --now gpsd-serial0.service
+cgps -s</code></pre></div>
+<p>In <strong>Viking</strong>, go to <strong>Layers &gt; New Layer &gt; GPS &gt; gpsd</strong> and connect to <code>localhost</code> port <code>2947</code>.</p>
+<h2 id="5-meshtasticd-lora-sx1262">5. Meshtasticd (LoRa SX1262)</h2>
+<p>Enable SPI1 in <code>/boot/firmware/config.txt</code>:</p>
+<div class="code-block"><div class="code-header"><span class="code-label">ini</span><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code># Meshtastic LoRa
+dtparam=spi=on
+dtoverlay=spi1-1cs</code></pre></div>
+<p>Connect the 433/915 MHz LoRa antenna and disable the conflicting DevTerm printer service on Rex&#x27;s image:</p>
+<div class="code-block"><div class="code-header"><span class="code-label">sh</span><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code>sudo systemctl disable --now devterm-printer.service</code></pre></div>
+<p>Install dependencies and <code>meshtasticd</code>:</p>
+<div class="code-block"><div class="code-header"><span class="code-label">sh</span><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code>sudo apt install libgpiod-dev libyaml-cpp-dev libbluetooth-dev libusb-1.0-0-dev libi2c-dev openssl libssl-dev libulfius-dev liborcania-dev
+
+echo &#x27;deb http://download.opensuse.org/repositories/network:/Meshtastic:/beta/Debian_12/ /&#x27; | sudo tee /etc/apt/sources.list.d/network:Meshtastic:beta.list
+curl -fsSL https://download.opensuse.org/repositories/network:/Meshtastic:/beta/Debian_12/Release.key | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/network_Meshtastic_beta.gpg &gt; /dev/null
+sudo apt update &amp;&amp; sudo apt install meshtasticd</code></pre></div>
+<p>Update <code>/etc/meshtasticd/config.yaml</code>:</p>
+<div class="code-block"><div class="code-header"><span class="code-label">yaml</span><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code><span class="tok-key">Lora</span><span class="tok-punct">:</span>
+  <span class="tok-key">Module</span><span class="tok-punct">:</span> sx1262
+  <span class="tok-key">DIO2_AS_RF_SWITCH</span><span class="tok-punct">:</span> <span class="tok-bool">true</span>
+  <span class="tok-key">DIO3_TCXO_VOLTAGE</span><span class="tok-punct">:</span> <span class="tok-bool">true</span>
+  <span class="tok-key">IRQ</span><span class="tok-punct">:</span> <span class="tok-num">26</span>
+  <span class="tok-key">Busy</span><span class="tok-punct">:</span> <span class="tok-num">24</span>
+  <span class="tok-key">Reset</span><span class="tok-punct">:</span> <span class="tok-num">25</span>
+  <span class="tok-key">spidev</span><span class="tok-punct">:</span> spidev1.0
+
+<span class="tok-key">GPS</span><span class="tok-punct">:</span>
+<span class="tok-comment">  # Use /dev/ttyAMA0 on CM5</span>
+  <span class="tok-key">SerialPath</span><span class="tok-punct">:</span> /dev/ttyS0
+
+<span class="tok-key">Webserver</span><span class="tok-punct">:</span>
+  <span class="tok-key">Port</span><span class="tok-punct">:</span> <span class="tok-num">443</span>
+  <span class="tok-key">RootPath</span><span class="tok-punct">:</span> /usr/share/meshtasticd/web</code></pre></div>
+<p>Enable the daemon and connect via <code>https://localhost</code> in your browser (accept the self-signed certificate, add a <strong>New Connection</strong> pointing to <code>localhost</code>, and set your LoRa region under <strong>Config &gt; LoRa</strong>):</p>
+<div class="code-block"><div class="code-header"><span class="code-label">sh</span><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code>sudo systemctl enable --now meshtasticd
+sudo systemctl status meshtasticd</code></pre></div>
+<h2 id="references">References</h2>
+<ul><li><a href="https://hackergadgets.com/pages/hackergadgets-uconsole-rtl-sdr-lora-gps-rtc-usb-hub-all-in-one-extension-board-setup-guide" rel="noopener noreferrer">HackerGadgets uConsole Extension Board Guide</a></li><li><a href="https://forum.clockworkpi.com/t/bookworm-6-12-y-for-the-uconsole-and-devterm/15847" rel="noopener noreferrer">Rex&#x27;s Bookworm 6.12 Image for uConsole</a></li><li><a href="https://meshtastic.org/docs/hardware/devices/linux-native-hardware/" rel="noopener noreferrer">Meshtastic Linux Native Hardware Docs</a></li></ul>
+          <div class="guide-tags" aria-label="Tags"><span class="card-badge">hardware</span><span class="card-badge">uconsole</span><span class="card-badge">lora</span><span class="card-badge">sdr</span><span class="card-badge">gps</span><span class="card-badge">meshtastic</span></div>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-bar">
+        <p style="margin: 0;">&copy; 2026 <a href="https://www.mariozaizar.com/">Mario Zaizar</a></p>
+        <div class="footer-links">
+          <a class="icon-button" href="https://github.com/mariozaizar/home-lab" aria-label="GitHub repository" title="View on GitHub">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

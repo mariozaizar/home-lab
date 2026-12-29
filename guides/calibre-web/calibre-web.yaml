@@ -1,0 +1,21 @@
+services:
+  calibre-web-automated:
+    image: crocodilestick/calibre-web-automated:latest
+    container_name: calibre-web
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Los_Angeles
+      # Optional: https://docs.hardcover.app/api/getting-started/
+      # - HARDCOVER_TOKEN=your_hardcover_api_key
+      # Disable SQLite WAL locking when the library lives on NFS/SMB
+      - NETWORK_SHARE_MODE=true
+      - CWA_PORT_OVERRIDE=8083
+    volumes:
+      - ./config:/config
+      - ./ingest:/cwa-book-ingest
+      - ./books:/calibre-library
+      - ./plugins:/config/.config/calibre/plugins
+    ports:
+      - "8083:8083"
+    restart: unless-stopped

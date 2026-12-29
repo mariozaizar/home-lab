@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try {
+        const stored = localStorage.getItem('color-scheme');
+        if (stored === 'light' || stored === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = stored;
+        }
+      } catch (_) {}
+    </script>
+    <title>Ollama &amp; Open WebUI | Home Lab - Guides</title>
+    <meta name="description" content="Run local large language models with Ollama and a browser chat interface via Docker Compose or a Linux systemd service.">
+    <link rel="icon" type="image/png" href="../../images/light.png">
+    <link rel="stylesheet" href="../../styles.css">
+    <script src="../../theme.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <div class="brand">
+          <a class="brand-avatar-link" href="https://www.mariozaizar.com/" aria-label="Mario Zaizar main site" title="mariozaizar.com">
+            <img
+              class="brand-icon theme-img-light"
+              src="../../images/light.png"
+              alt="Mario Zaizar"
+              width="32"
+              height="32"
+              decoding="async"
+            >
+            <img
+              class="brand-icon theme-img-dark"
+              src="../../images/dark.png"
+              alt="Mario Zaizar"
+              width="32"
+              height="32"
+              decoding="async"
+            >
+          </a>
+          <a class="brand-title-link" href="../../index.html">Home Lab</a>
+        </div>
+
+        <nav class="nav-actions" aria-label="Primary">
+          <a class="nav-sponsor" href="https://github.com/sponsors/mariozaizar">
+            <svg class="sponsor-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+            </svg>
+            <span>Sponsor</span>
+          </a>
+
+          <div class="nav-icons">
+            <button type="button" id="theme-toggle" class="icon-button" title="Toggle color theme">
+              <span class="theme-option theme-option-to-dark">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <span class="sr-only">Switch to dark theme</span>
+              </span>
+              <span class="theme-option theme-option-to-light">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 2v2"></path>
+                  <path d="M12 20v2"></path>
+                  <path d="m4.93 4.93 1.41 1.41"></path>
+                  <path d="m17.66 17.66 1.41 1.41"></path>
+                  <path d="M2 12h2"></path>
+                  <path d="M20 12h2"></path>
+                  <path d="m6.34 17.66-1.41 1.41"></path>
+                  <path d="m19.07 4.93-1.41 1.41"></path>
+                </svg>
+                <span class="sr-only">Switch to light theme</span>
+              </span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="container guide-main">
+        <article class="guide-layout prose">
+          <aside class="warning-callout warning-callout-top" aria-label="Disclaimer">
+            <strong>Disclaimer:</strong> Guides and configurations are provided as-is for educational and personal home lab use. Review settings before deploying, secure your own credentials, and only run security tools on networks and devices you own or have permission to test.
+          </aside>
+          <h1 id="ollama-open-webui">Ollama &amp; Open WebUI</h1>
+<p>Run local Large Language Models (LLMs) with <a href="https://ollama.com/" rel="noopener noreferrer">Ollama</a> and a browser chat UI via <a href="https://docs.openwebui.com/" rel="noopener noreferrer">Open WebUI</a>.</p>
+<div class="code-block"><div class="code-header"><a class="code-label code-label-link" href="https://github.com/mariozaizar/home-lab/blob/main/guides/ollama-open-webui/ollama-open-webui.yaml" rel="noopener noreferrer">guides/ollama-open-webui/ollama-open-webui.yaml</a><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code><span class="tok-key">services</span><span class="tok-punct">:</span>
+  <span class="tok-key">ollama</span><span class="tok-punct">:</span>
+    <span class="tok-key">image</span><span class="tok-punct">:</span> ollama/ollama:latest
+    <span class="tok-key">container_name</span><span class="tok-punct">:</span> ollama
+    <span class="tok-key">ports</span><span class="tok-punct">:</span>
+      <span class="tok-punct">-</span> <span class="tok-str">&quot;11434:11434&quot;</span>
+    <span class="tok-key">volumes</span><span class="tok-punct">:</span>
+      <span class="tok-punct">-</span> ./ollama:/root/.ollama
+    <span class="tok-key">environment</span><span class="tok-punct">:</span>
+      <span class="tok-punct">-</span> OLLAMA_HOST=0.0.0.0
+    <span class="tok-key">restart</span><span class="tok-punct">:</span> unless-stopped
+<span class="tok-comment">    # Uncomment for NVIDIA GPU passthrough:</span>
+<span class="tok-comment">    # deploy:</span>
+<span class="tok-comment">    #   resources:</span>
+<span class="tok-comment">    #     reservations:</span>
+<span class="tok-comment">    #       devices:</span>
+<span class="tok-comment">    #         - driver: nvidia</span>
+<span class="tok-comment">    #           count: all</span>
+<span class="tok-comment">    #           capabilities: [gpu]</span>
+
+  <span class="tok-key">open-webui</span><span class="tok-punct">:</span>
+    <span class="tok-key">image</span><span class="tok-punct">:</span> ghcr.io/open-webui/open-webui:main
+    <span class="tok-key">container_name</span><span class="tok-punct">:</span> open-webui
+    <span class="tok-key">ports</span><span class="tok-punct">:</span>
+      <span class="tok-punct">-</span> <span class="tok-str">&quot;8282:8080&quot;</span>
+    <span class="tok-key">environment</span><span class="tok-punct">:</span>
+      <span class="tok-punct">-</span> OLLAMA_BASE_URL=http://ollama:11434
+    <span class="tok-key">volumes</span><span class="tok-punct">:</span>
+      <span class="tok-punct">-</span> ./open-webui:/app/backend/data
+    <span class="tok-key">depends_on</span><span class="tok-punct">:</span>
+      <span class="tok-punct">-</span> ollama
+    <span class="tok-key">restart</span><span class="tok-punct">:</span> unless-stopped</code></pre></div>
+<div class="code-block"><div class="code-header"><a class="code-label code-label-link" href="https://github.com/mariozaizar/home-lab/blob/main/guides/ollama-open-webui/ollama-open-webui.bundled.yaml" rel="noopener noreferrer">guides/ollama-open-webui/ollama-open-webui.bundled.yaml</a><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code><span class="tok-key">services</span><span class="tok-punct">:</span>
+  <span class="tok-key">open-webui-ollama</span><span class="tok-punct">:</span>
+    <span class="tok-key">image</span><span class="tok-punct">:</span> ghcr.io/open-webui/open-webui:ollama
+    <span class="tok-key">container_name</span><span class="tok-punct">:</span> ollama
+    <span class="tok-key">ports</span><span class="tok-punct">:</span>
+      <span class="tok-punct">-</span> <span class="tok-str">&quot;3000:8080&quot;</span>
+    <span class="tok-key">volumes</span><span class="tok-punct">:</span>
+      <span class="tok-punct">-</span> ./ollama:/root/.ollama
+      <span class="tok-punct">-</span> ./open-webui:/app/backend/data
+    <span class="tok-key">restart</span><span class="tok-punct">:</span> unless-stopped</code></pre></div>
+<aside class="info-callout" aria-label="Notes"><p class="callout-title"><strong>Notes</strong></p><ul><li><strong>Pulling models in Docker</strong>: Run <code>docker exec -it ollama ollama pull deepseek-r1:8b</code> after starting the stack.</li><li><strong>Single-container option</strong>: Use <code>ollama-open-webui.bundled.yaml</code> if you prefer the all-in-one <code>ghcr.io/open-webui/open-webui:ollama</code> image.</li><li><strong>NVIDIA GPU</strong>: Uncomment the <code>deploy.resources.reservations.devices</code> block in <code>ollama-open-webui.yaml</code> on hosts with the NVIDIA Container Toolkit.</li></ul></aside>
+<h2 id="native-linux-systemd-alternative">Native Linux systemd Alternative</h2>
+<h3 id="cli-commands">CLI Commands</h3>
+<div class="code-block"><div class="code-header"><span class="code-label">sh</span><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code>ollama serve
+ollama list
+ollama pull deepseek-r1:8b
+ollama pull deepseek-r1:14b
+ollama pull gpt-oss:20b
+ollama run gpt-oss:20b   # Type /bye to exit</code></pre></div>
+<h3 id="systemd-unit-etcsystemdsystemollamaservice">systemd Unit (<code>/etc/systemd/system/ollama.service</code>)</h3>
+<div class="code-block"><div class="code-header"><span class="code-label">ini</span><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code>[Unit]
+Description=Ollama Service
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/ollama serve
+Restart=always
+User=ollama
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+WorkingDirectory=/var/lib/ollama
+Environment=&quot;OLLAMA_HOST=0.0.0.0&quot;
+
+[Install]
+WantedBy=multi-user.target</code></pre></div>
+<div class="code-block"><div class="code-header"><span class="code-label">sh</span><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code>sudo systemctl daemon-reload
+sudo systemctl enable --now ollama
+systemctl status ollama
+sudo journalctl -u ollama.service -xe</code></pre></div>
+<h2 id="references">References</h2>
+<ul><li><a href="https://ollama.com/download" rel="noopener noreferrer">Ollama Downloads</a></li><li><a href="https://ollama.com/search" rel="noopener noreferrer">Ollama Model Library</a></li><li><a href="https://github.com/ollama/ollama/blob/main/docs/linux.md" rel="noopener noreferrer">Ollama Linux Documentation</a></li><li><a href="https://github.com/JHubi1/ollama-app" rel="noopener noreferrer">Ollama Android Client</a></li></ul>
+          <div class="guide-tags" aria-label="Tags"><span class="card-badge">local ai</span><span class="card-badge">docker</span><span class="card-badge">linux</span><span class="card-badge">llm</span><span class="card-badge">ollama</span><span class="card-badge">systemd</span><span class="card-badge">open-webui</span></div>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-bar">
+        <p style="margin: 0;">&copy; 2026 <a href="https://www.mariozaizar.com/">Mario Zaizar</a></p>
+        <div class="footer-links">
+          <a class="icon-button" href="https://github.com/mariozaizar/home-lab" aria-label="GitHub repository" title="View on GitHub">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

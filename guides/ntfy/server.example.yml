@@ -1,0 +1,14 @@
+# Optional ntfy server.yml (copy to ./etc/server.yml if using file-based config)
+# Full reference: https://docs.ntfy.sh/config/
+
+# base-url: "https://ntfy.example.com"
+# behind-proxy: true
+# cache-file: "/var/lib/ntfy/cache.db"
+# cache-duration: "12h"
+# attachment-cache-dir: "/var/lib/ntfy/attachments"
+# attachment-total-size-limit: "5G"
+# attachment-file-size-limit: "15M"
+# auth-file: "/var/lib/ntfy/auth.db"
+# auth-default-access: "deny-all"
+# enable-login: true
+# upstream-base-url: "https://ntfy.sh"

@@ -1,0 +1,11 @@
+services:
+  kiwix-serve:
+    image: ghcr.io/kiwix/kiwix-serve:latest
+    container_name: kiwix-serve
+    volumes:
+      - ./zim:/data:ro
+    ports:
+      - "8088:8080"
+    command:
+      - "*.zim"
+    restart: unless-stopped

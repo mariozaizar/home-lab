@@ -1,0 +1,22 @@
+services:
+  speedtest-tracker:
+    image: lscr.io/linuxserver/speedtest-tracker:latest
+    container_name: speedtest-tracker
+    restart: unless-stopped
+    ports:
+      - "7080:80"
+      - "7443:443"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - APP_TIMEZONE=America/Los_Angeles
+      # Generate with: echo -n 'base64:'; openssl rand -base64 32
+      - APP_KEY=base64:replace_with_generated_key
+      - DB_CONNECTION=sqlite
+      # Run every 3 hours by default
+      - SPEEDTEST_SCHEDULE=0 */3 * * *
+      # Optional comma-separated Ookla server IDs: https://c.speedtest.net/speedtest-servers-static.php
+      - SPEEDTEST_SERVERS=
+    volumes:
+      - ./data:/config
+      - ./ssl-keys:/config/keys

@@ -1,0 +1,30 @@
+services:
+  automatic-ripping-machine:
+    image: automaticrippingmachine/automatic-ripping-machine:latest
+    container_name: arm-rippers
+    restart: unless-stopped
+    privileged: true
+    # Uncomment on Intel hosts (such as ZimaBlade or Mini PCs) if QSV drivers are not bundled:
+    # command: /bin/bash -c "apt-get update && apt-get install -y intel-media-va-driver-non-free vainfo libmfx1 libmfx-tools && /sbin/my_init"
+    ports:
+      - "8080:8080"
+    environment:
+      - ARM_UID=1000
+      - ARM_GID=1000
+    volumes:
+      - ".:/home/arm"
+      - "./music:/home/arm/music"
+      - "./logs:/home/arm/logs"
+      - "./media:/home/arm/media"
+      - "./config:/etc/arm/config"
+      - "./config.yaml:/etc/arm/config/arm.yaml"
+      - "./apprise.yaml:/etc/arm/config/apprise.yaml"
+    devices:
+      - "/dev/sr0:/dev/sr0"
+      # Uncomment additional optical drives as needed:
+      # - "/dev/sr1:/dev/sr1"
+      # - "/dev/sr2:/dev/sr2"
+      # - "/dev/sr3:/dev/sr3"
+      # Intel QuickSync Video (QSV) passthrough:
+      - "/dev/dri/renderD128:/dev/dri/renderD128"
+      - "/dev/dri/card0:/dev/dri/card0"

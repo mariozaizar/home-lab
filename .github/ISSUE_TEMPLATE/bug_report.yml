@@ -1,0 +1,28 @@
+name: Guide or Recipe Issue
+description: Report a broken Docker Compose file, outdated step, or site bug.
+labels: ["bug"]
+body:
+  - type: input
+    id: guide
+    attributes:
+      label: Affected Guide / Recipe
+      placeholder: e.g. guides/kavita/kavita.yaml
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the error, broken configuration, or outdated step.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: e.g. UGREEN NAS (UGOS Pro), Ubuntu 24.04, Docker 27.x
+  - type: textarea
+    id: fix
+    attributes:
+      label: Suggested Fix (optional)
+      description: Share any working configuration change or link to upstream docs.

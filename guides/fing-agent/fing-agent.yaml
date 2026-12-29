@@ -1,0 +1,14 @@
+services:
+  fing-agent:
+    image: fing/fing-agent:latest
+    container_name: fing-agent
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+    restart: unless-stopped
+    volumes:
+      - fing-data-volume:/app/fingdata
+
+volumes:
+  fing-data-volume:
+    name: fing-data-volume

@@ -1,0 +1,41 @@
+# Local environment and secret files (never commit)
+.env
+.env.local
+.env.*.local
+*.secret.yaml
+*.secret.yml
+
+# Local service configs that may hold API keys or personal URLs
+guides/arm/config.yaml
+guides/arm/apprise.yaml
+guides/ntfy/server.yml
+
+# Runtime data directories if recipes are tested locally
+guides/*/data/
+guides/*/config/
+guides/*/cache/
+guides/*/logs/
+guides/*/media/
+guides/*/music/
+guides/*/mysql_data/
+guides/*/ollama/
+guides/*/open-webui/
+guides/*/gluetun/
+guides/*/firefox/
+guides/*/qbittorrent/
+guides/*/romm_resources/
+guides/*/romm_redis_data/
+guides/*/assets/
+guides/*/ssl-keys/
+guides/*/letsencrypt/
+guides/*/tessdata/
+guides/*/configs/
+guides/*/pipeline/
+guides/*/ingest/
+guides/*/plugins/
+
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

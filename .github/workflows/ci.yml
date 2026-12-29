@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-docs:
+    name: verify-docs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Rebuild static docs site
+        run: python3 scripts/build_docs.py
+
+      - name: Verify docs/ is up to date
+        run: |
+          if [ -n "$(git status --porcelain docs/)" ]; then
+            echo "::error::docs/ is out of date. Run 'python3 scripts/build_docs.py' locally and commit the updated files."
+            git status --short docs/
+            exit 1
+          fi
+
+  validate-compose:
+    name: validate-compose
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Docker Compose files
+        run: |
+          set -e
+          for f in guides/*/*.yaml; do
+            case "$f" in
+              *.example.yaml) continue ;;
+            esac
+            echo "Validating $f"
+            docker compose -f "$f" config --quiet
+          done
+
+  yaml-lint:
+    name: yaml-lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install yamllint
+        run: pip install --no-cache-dir yamllint
+
+      - name: Run yamllint
+        run: yamllint -c .yamllint.yml .
