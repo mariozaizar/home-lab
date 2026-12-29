@@ -1,0 +1,17 @@
+# Copy to apprise.yaml (gitignored) and configure your notification targets.
+# Reference: https://github.com/caronc/apprise/wiki
+
+# ntfy Notifications
+NTFY_TOPIC: "arm"
+NTFY_URL: "https://ntfy.example.com"
+NTFY_PORT: ""
+NTFY_USER: ""
+NTFY_PASS: ""
+
+# Optional Discord Webhook
+DISCORD_WEBHOOK_ID: ""
+DISCORD_TOKEN: ""
+
+# Optional Telegram Bot
+TELEGRAM_BOT_TOKEN: ""
+TELEGRAM_CHAT_ID: ""

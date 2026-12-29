@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/mariozaizar/home-lab/security/advisories/new
+    about: Please report security issues or exposed secrets privately through GitHub Security Advisories.
+  - name: Home Lab Guides
+    url: https://www.mariozaizar.com/home-lab/
+    about: Browse published Docker Compose recipes, Linux notes, and hardware guides.

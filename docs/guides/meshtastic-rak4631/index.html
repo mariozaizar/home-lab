@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try {
+        const stored = localStorage.getItem('color-scheme');
+        if (stored === 'light' || stored === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = stored;
+        }
+      } catch (_) {}
+    </script>
+    <title>Meshtastic on RAK WisBlock 4631 | Home Lab - Guides</title>
+    <meta name="description" content="Flash Meshtastic firmware onto a RAKwireless WisCore RAK4631 LoRa board via DFU mode on Linux.">
+    <link rel="icon" type="image/png" href="../../images/light.png">
+    <link rel="stylesheet" href="../../styles.css">
+    <script src="../../theme.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <div class="brand">
+          <a class="brand-avatar-link" href="https://www.mariozaizar.com/" aria-label="Mario Zaizar main site" title="mariozaizar.com">
+            <img
+              class="brand-icon theme-img-light"
+              src="../../images/light.png"
+              alt="Mario Zaizar"
+              width="32"
+              height="32"
+              decoding="async"
+            >
+            <img
+              class="brand-icon theme-img-dark"
+              src="../../images/dark.png"
+              alt="Mario Zaizar"
+              width="32"
+              height="32"
+              decoding="async"
+            >
+          </a>
+          <a class="brand-title-link" href="../../index.html">Home Lab</a>
+        </div>
+
+        <nav class="nav-actions" aria-label="Primary">
+          <a class="nav-sponsor" href="https://github.com/sponsors/mariozaizar">
+            <svg class="sponsor-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+            </svg>
+            <span>Sponsor</span>
+          </a>
+
+          <div class="nav-icons">
+            <button type="button" id="theme-toggle" class="icon-button" title="Toggle color theme">
+              <span class="theme-option theme-option-to-dark">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <span class="sr-only">Switch to dark theme</span>
+              </span>
+              <span class="theme-option theme-option-to-light">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 2v2"></path>
+                  <path d="M12 20v2"></path>
+                  <path d="m4.93 4.93 1.41 1.41"></path>
+                  <path d="m17.66 17.66 1.41 1.41"></path>
+                  <path d="M2 12h2"></path>
+                  <path d="M20 12h2"></path>
+                  <path d="m6.34 17.66-1.41 1.41"></path>
+                  <path d="m19.07 4.93-1.41 1.41"></path>
+                </svg>
+                <span class="sr-only">Switch to light theme</span>
+              </span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="container guide-main">
+        <article class="guide-layout prose">
+          <aside class="warning-callout warning-callout-top" aria-label="Disclaimer">
+            <strong>Disclaimer:</strong> Guides and configurations are provided as-is for educational and personal home lab use. Review settings before deploying, secure your own credentials, and only run security tools on networks and devices you own or have permission to test.
+          </aside>
+          <h1 id="meshtastic-on-rak-wisblock-4631">Meshtastic on RAK WisBlock 4631</h1>
+<p>Flash and configure a standalone LoRa mesh node using a RAKwireless WisCore RAK4631 board.</p>
+<h2 id="firmware-flashing-steps">Firmware Flashing Steps</h2>
+<ol><li>Open the <a href="https://flasher.meshtastic.org/" rel="noopener noreferrer">Meshtastic Web Flasher</a> in a Chromium-based browser.</li><li>Select <strong>RAK WisBlock 4631</strong> and the latest firmware release, then download the <code>.uf2</code> file.</li><li>Connect the board over USB-C using a <strong>data-capable</strong> USB cable (charge-only cables will not enumerate). Verify detection:</li></ol>
+<div class="code-block"><div class="code-header"><span class="code-label">sh</span><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code>lsusb | grep RAK
+# Example: Bus 001 Device 012: ID 239a:8029 Adafruit WisCore RAK4631 Board</code></pre></div>
+<ol start="4"><li>Press the board&#x27;s <strong>Reset</strong> button twice quickly to enter DFU mode (the green LED will pulse).</li><li>Confirm the mounted mass-storage / serial device:</li></ol>
+<div class="code-block"><div class="code-header"><span class="code-label">sh</span><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code>ls /dev/serial/by-id/</code></pre></div>
+<ol start="6"><li>Copy the downloaded <code>firmware-rak4631-*.uf2</code> file onto the mounted DFU drive. The board reboots automatically when the transfer finishes.</li><li>Unplug and reconnect USB-C, then open <a href="https://client.meshtastic.org/" rel="noopener noreferrer">client.meshtastic.org</a> in Chromium and connect via <strong>Serial</strong> (typically <code>ttyACM0</code>).</li><li>If Serial does not connect, pair over Bluetooth using the Meshtastic mobile app (default PIN: <code>123456</code>).</li></ol>
+<h2 id="references">References</h2>
+<ul><li><a href="https://meshtastic.org/docs/hardware/devices/rak-wireless/wisblock/core-module/?rakcore=RAK4631" rel="noopener noreferrer">RAK4631 Hardware Docs</a></li><li><a href="https://flasher.meshtastic.org/" rel="noopener noreferrer">Meshtastic Web Flasher</a></li><li><a href="https://client.meshtastic.org/" rel="noopener noreferrer">Meshtastic Web Client</a></li></ul>
+          <div class="guide-tags" aria-label="Tags"><span class="card-badge">hardware</span><span class="card-badge">lora</span><span class="card-badge">meshtastic</span><span class="card-badge">rak4631</span><span class="card-badge">firmware</span></div>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-bar">
+        <p style="margin: 0;">&copy; 2026 <a href="https://www.mariozaizar.com/">Mario Zaizar</a></p>
+        <div class="footer-links">
+          <a class="icon-button" href="https://github.com/mariozaizar/home-lab" aria-label="GitHub repository" title="View on GitHub">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

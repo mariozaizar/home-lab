@@ -1,0 +1,15 @@
+# Optional Chrome sidecar routed through an existing Gluetun container
+services:
+  chrome:
+    image: lscr.io/linuxserver/chrome:latest
+    container_name: vpn-chrome
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Los_Angeles
+      - CHROME_CLI=https://duckduckgo.com/
+    volumes:
+      - ./chrome:/config
+    shm_size: "1gb"
+    restart: unless-stopped
+    network_mode: "container:vpn-gluetun"

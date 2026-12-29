@@ -1,0 +1,24 @@
+services:
+  ntfy:
+    image: binwiederhier/ntfy:latest
+    container_name: ntfy
+    command:
+      - serve
+    environment:
+      - TZ=America/Los_Angeles
+      - NTFY_BASE_URL=https://ntfy.example.com
+      - NTFY_CACHE_FILE=/var/lib/ntfy/cache.db
+      - NTFY_BEHIND_PROXY=true
+      - NTFY_ATTACHMENT_CACHE_DIR=/var/lib/ntfy/attachments
+      - NTFY_ENABLE_LOGIN=true
+      # Uncomment to enforce authentication with a local SQLite user database:
+      # - NTFY_AUTH_FILE=/var/lib/ntfy/auth.db
+      # - NTFY_AUTH_DEFAULT_ACCESS=deny-all
+    user: "1000:1000"
+    volumes:
+      - ./data:/var/lib/ntfy
+      - ./cache:/var/cache/ntfy
+      - ./etc:/etc/ntfy
+    ports:
+      - "1010:80"
+    restart: unless-stopped

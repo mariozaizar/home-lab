@@ -1,0 +1,59 @@
+networks:
+  romm_net:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/16
+
+services:
+  romm_app:
+    container_name: romm_app
+    image: rommapp/romm:latest
+    restart: unless-stopped
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Los_Angeles
+      - DB_HOST=romm_db
+      - DB_NAME=romm
+      - DB_USER=romm_user
+      # Generate secrets with: openssl rand -hex 32
+      - DB_PASSWD=change_me_db_password
+      - DB_PORT=3306
+      - ROMM_DB_DRIVER=mariadb
+      - ROMM_AUTH_SECRET_KEY=change_me_32_byte_hex_secret
+      - ROMM_BASE_URL=https://roms.example.com
+      # Optional metadata providers
+      - SCREENSCRAPER_USER=
+      - SCREENSCRAPER_PASSWORD=
+      - RETROACHIEVEMENTS_API_KEY=
+      - STEAMGRIDDB_API_KEY=
+      - HASHEOUS_API_ENABLED=true
+    volumes:
+      - ./romm_resources:/romm/resources
+      - ./romm_redis_data:/redis-data
+      - ./roms:/romm/library
+      - ./assets:/romm/assets
+      - ./config:/romm/config
+    ports:
+      - "7676:8080"
+    depends_on:
+      - romm_db
+    networks:
+      romm_net:
+        ipv4_address: 172.30.0.4
+
+  romm_db:
+    container_name: romm_db
+    image: mariadb:latest
+    restart: unless-stopped
+    environment:
+      - MARIADB_ROOT_PASSWORD=change_me_root_password
+      - MARIADB_DATABASE=romm
+      - MARIADB_USER=romm_user
+      - MARIADB_PASSWORD=change_me_db_password
+      - MARIADB_PORT=3306
+    volumes:
+      - ./mysql_data:/var/lib/mysql
+    networks:
+      romm_net:
+        ipv4_address: 172.30.0.5

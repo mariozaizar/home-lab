@@ -1,0 +1,11 @@
+services:
+  peanut:
+    image: brandawg93/peanut:latest
+    container_name: peanut
+    restart: unless-stopped
+    volumes:
+      - ./config:/config
+    ports:
+      - "5050:5050"
+    environment:
+      - WEB_PORT=5050

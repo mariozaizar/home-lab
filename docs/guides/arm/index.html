@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try {
+        const stored = localStorage.getItem('color-scheme');
+        if (stored === 'light' || stored === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = stored;
+        }
+      } catch (_) {}
+    </script>
+    <title>Automatic Ripping Machine (ARM) | Home Lab - Guides</title>
+    <meta name="description" content="Automatically rip and transcode DVDs, Blu-rays, and audio CDs with Intel QuickSync (QSV) hardware acceleration and Apprise notifications.">
+    <link rel="icon" type="image/png" href="../../images/light.png">
+    <link rel="stylesheet" href="../../styles.css">
+    <script src="../../theme.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <div class="brand">
+          <a class="brand-avatar-link" href="https://www.mariozaizar.com/" aria-label="Mario Zaizar main site" title="mariozaizar.com">
+            <img
+              class="brand-icon theme-img-light"
+              src="../../images/light.png"
+              alt="Mario Zaizar"
+              width="32"
+              height="32"
+              decoding="async"
+            >
+            <img
+              class="brand-icon theme-img-dark"
+              src="../../images/dark.png"
+              alt="Mario Zaizar"
+              width="32"
+              height="32"
+              decoding="async"
+            >
+          </a>
+          <a class="brand-title-link" href="../../index.html">Home Lab</a>
+        </div>
+
+        <nav class="nav-actions" aria-label="Primary">
+          <a class="nav-sponsor" href="https://github.com/sponsors/mariozaizar">
+            <svg class="sponsor-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+            </svg>
+            <span>Sponsor</span>
+          </a>
+
+          <div class="nav-icons">
+            <button type="button" id="theme-toggle" class="icon-button" title="Toggle color theme">
+              <span class="theme-option theme-option-to-dark">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <span class="sr-only">Switch to dark theme</span>
+              </span>
+              <span class="theme-option theme-option-to-light">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 2v2"></path>
+                  <path d="M12 20v2"></path>
+                  <path d="m4.93 4.93 1.41 1.41"></path>
+                  <path d="m17.66 17.66 1.41 1.41"></path>
+                  <path d="M2 12h2"></path>
+                  <path d="M20 12h2"></path>
+                  <path d="m6.34 17.66-1.41 1.41"></path>
+                  <path d="m19.07 4.93-1.41 1.41"></path>
+                </svg>
+                <span class="sr-only">Switch to light theme</span>
+              </span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="container guide-main">
+        <article class="guide-layout prose">
+          <aside class="warning-callout warning-callout-top" aria-label="Disclaimer">
+            <strong>Disclaimer:</strong> Guides and configurations are provided as-is for educational and personal home lab use. Review settings before deploying, secure your own credentials, and only run security tools on networks and devices you own or have permission to test.
+          </aside>
+          <h1 id="automatic-ripping-machine-arm">Automatic Ripping Machine (ARM)</h1>
+<p><a href="https://github.com/automatic-ripping-machine/automatic-ripping-machine" rel="noopener noreferrer">Automatic Ripping Machine (ARM)</a> detects optical discs, rips them with MakeMKV, transcodes with HandBrake, fetches OMDb/TMDb or MusicBrainz metadata, and sends notifications via Apprise.</p>
+<div class="code-block"><div class="code-header"><a class="code-label code-label-link" href="https://github.com/mariozaizar/home-lab/blob/main/guides/arm/arm.yaml" rel="noopener noreferrer">guides/arm/arm.yaml</a><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code><span class="tok-key">services</span><span class="tok-punct">:</span>
+  <span class="tok-key">automatic-ripping-machine</span><span class="tok-punct">:</span>
+    <span class="tok-key">image</span><span class="tok-punct">:</span> automaticrippingmachine/automatic-ripping-machine:latest
+    <span class="tok-key">container_name</span><span class="tok-punct">:</span> arm-rippers
+    <span class="tok-key">restart</span><span class="tok-punct">:</span> unless-stopped
+    <span class="tok-key">privileged</span><span class="tok-punct">:</span> <span class="tok-bool">true</span>
+<span class="tok-comment">    # Uncomment on Intel hosts (such as ZimaBlade or Mini PCs) if QSV drivers are not bundled:</span>
+<span class="tok-comment">    # command: /bin/bash -c &quot;apt-get update &amp;&amp; apt-get install -y intel-media-va-driver-non-free vainfo libmfx1 libmfx-tools &amp;&amp; /sbin/my_init&quot;</span>
+    <span class="tok-key">ports</span><span class="tok-punct">:</span>
+      <span class="tok-punct">-</span> <span class="tok-str">&quot;8080:8080&quot;</span>
+    <span class="tok-key">environment</span><span class="tok-punct">:</span>
+      <span class="tok-punct">-</span> ARM_UID=1000
+      <span class="tok-punct">-</span> ARM_GID=1000
+    <span class="tok-key">volumes</span><span class="tok-punct">:</span>
+      <span class="tok-punct">-</span> <span class="tok-str">&quot;.:/home/arm&quot;</span>
+      <span class="tok-punct">-</span> <span class="tok-str">&quot;./music:/home/arm/music&quot;</span>
+      <span class="tok-punct">-</span> <span class="tok-str">&quot;./logs:/home/arm/logs&quot;</span>
+      <span class="tok-punct">-</span> <span class="tok-str">&quot;./media:/home/arm/media&quot;</span>
+      <span class="tok-punct">-</span> <span class="tok-str">&quot;./config:/etc/arm/config&quot;</span>
+      <span class="tok-punct">-</span> <span class="tok-str">&quot;./config.yaml:/etc/arm/config/arm.yaml&quot;</span>
+      <span class="tok-punct">-</span> <span class="tok-str">&quot;./apprise.yaml:/etc/arm/config/apprise.yaml&quot;</span>
+    <span class="tok-key">devices</span><span class="tok-punct">:</span>
+      <span class="tok-punct">-</span> <span class="tok-str">&quot;/dev/sr0:/dev/sr0&quot;</span>
+<span class="tok-comment">      # Uncomment additional optical drives as needed:</span>
+<span class="tok-comment">      # - &quot;/dev/sr1:/dev/sr1&quot;</span>
+<span class="tok-comment">      # - &quot;/dev/sr2:/dev/sr2&quot;</span>
+<span class="tok-comment">      # - &quot;/dev/sr3:/dev/sr3&quot;</span>
+<span class="tok-comment">      # Intel QuickSync Video (QSV) passthrough:</span>
+      <span class="tok-punct">-</span> <span class="tok-str">&quot;/dev/dri/renderD128:/dev/dri/renderD128&quot;</span>
+      <span class="tok-punct">-</span> <span class="tok-str">&quot;/dev/dri/card0:/dev/dri/card0&quot;</span></code></pre></div>
+<div class="code-block"><div class="code-header"><a class="code-label code-label-link" href="https://github.com/mariozaizar/home-lab/blob/main/guides/arm/apprise.example.yaml" rel="noopener noreferrer">guides/arm/apprise.example.yaml</a><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code><span class="tok-comment"># Copy to apprise.yaml (gitignored) and configure your notification targets.</span>
+<span class="tok-comment"># Reference: https://github.com/caronc/apprise/wiki</span>
+
+<span class="tok-comment"># ntfy Notifications</span>
+<span class="tok-key">NTFY_TOPIC</span><span class="tok-punct">:</span> <span class="tok-str">&quot;arm&quot;</span>
+<span class="tok-key">NTFY_URL</span><span class="tok-punct">:</span> <span class="tok-str">&quot;https://ntfy.example.com&quot;</span>
+<span class="tok-key">NTFY_PORT</span><span class="tok-punct">:</span> <span class="tok-str">&quot;&quot;</span>
+<span class="tok-key">NTFY_USER</span><span class="tok-punct">:</span> <span class="tok-str">&quot;&quot;</span>
+<span class="tok-key">NTFY_PASS</span><span class="tok-punct">:</span> <span class="tok-str">&quot;&quot;</span>
+
+<span class="tok-comment"># Optional Discord Webhook</span>
+<span class="tok-key">DISCORD_WEBHOOK_ID</span><span class="tok-punct">:</span> <span class="tok-str">&quot;&quot;</span>
+<span class="tok-key">DISCORD_TOKEN</span><span class="tok-punct">:</span> <span class="tok-str">&quot;&quot;</span>
+
+<span class="tok-comment"># Optional Telegram Bot</span>
+<span class="tok-key">TELEGRAM_BOT_TOKEN</span><span class="tok-punct">:</span> <span class="tok-str">&quot;&quot;</span>
+<span class="tok-key">TELEGRAM_CHAT_ID</span><span class="tok-punct">:</span> <span class="tok-str">&quot;&quot;</span></code></pre></div>
+<div class="code-block"><div class="code-header"><a class="code-label code-label-link" href="https://github.com/mariozaizar/home-lab/blob/main/guides/arm/config.example.yaml" rel="noopener noreferrer">guides/arm/config.example.yaml</a><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code><span class="tok-comment"># Copy to config.yaml (gitignored) and add your API keys.</span>
+<span class="tok-comment"># Full reference: https://github.com/automatic-ripping-machine/automatic-ripping-machine</span>
+
+<span class="tok-key">ARM_NAME</span><span class="tok-punct">:</span> <span class="tok-str">&quot;HomeLab-ARM&quot;</span>
+<span class="tok-key">PREVENT_99</span><span class="tok-punct">:</span> <span class="tok-bool">true</span>
+<span class="tok-key">ARM_CHECK_UDF</span><span class="tok-punct">:</span> <span class="tok-bool">true</span>
+<span class="tok-key">UMASK</span><span class="tok-punct">:</span> <span class="tok-num">0o002</span>
+<span class="tok-key">GET_VIDEO_TITLE</span><span class="tok-punct">:</span> <span class="tok-bool">true</span>
+<span class="tok-key">DISABLE_LOGIN</span><span class="tok-punct">:</span> <span class="tok-bool">false</span>
+<span class="tok-key">SKIP_TRANSCODE</span><span class="tok-punct">:</span> <span class="tok-bool">false</span>
+<span class="tok-key">VIDEOTYPE</span><span class="tok-punct">:</span> <span class="tok-str">&quot;auto&quot;</span>
+<span class="tok-key">MINLENGTH</span><span class="tok-punct">:</span> <span class="tok-str">&quot;600&quot;</span>
+<span class="tok-key">MAXLENGTH</span><span class="tok-punct">:</span> <span class="tok-str">&quot;99999&quot;</span>
+<span class="tok-key">MANUAL_WAIT</span><span class="tok-punct">:</span> <span class="tok-bool">true</span>
+<span class="tok-key">MANUAL_WAIT_TIME</span><span class="tok-punct">:</span> <span class="tok-num">120</span>
+<span class="tok-key">DATE_FORMAT</span><span class="tok-punct">:</span> <span class="tok-str">&quot;%m-%d-%Y %H:%M:%S&quot;</span>
+<span class="tok-key">ALLOW_DUPLICATES</span><span class="tok-punct">:</span> <span class="tok-bool">true</span>
+<span class="tok-key">MAX_CONCURRENT_TRANSCODES</span><span class="tok-punct">:</span> <span class="tok-num">1</span>
+<span class="tok-key">METADATA_PROVIDER</span><span class="tok-punct">:</span> <span class="tok-str">&quot;omdb&quot;</span>
+<span class="tok-key">GET_AUDIO_TITLE</span><span class="tok-punct">:</span> <span class="tok-str">&quot;musicbrainz&quot;</span>
+<span class="tok-key">RIP_POSTER</span><span class="tok-punct">:</span> <span class="tok-bool">false</span>
+<span class="tok-key">UNIDENTIFIED_EJECT</span><span class="tok-punct">:</span> <span class="tok-bool">true</span>
+<span class="tok-key">AUTO_EJECT</span><span class="tok-punct">:</span> <span class="tok-bool">true</span>
+
+<span class="tok-comment"># Directories inside the container</span>
+<span class="tok-key">ABCDE_CONFIG_FILE</span><span class="tok-punct">:</span> <span class="tok-str">&quot;/etc/arm/config/abcde.conf&quot;</span>
+<span class="tok-key">RAW_PATH</span><span class="tok-punct">:</span> <span class="tok-str">&quot;/home/arm/media/raw/&quot;</span>
+<span class="tok-key">TRANSCODE_PATH</span><span class="tok-punct">:</span> <span class="tok-str">&quot;/home/arm/media/transcode/&quot;</span>
+<span class="tok-key">COMPLETED_PATH</span><span class="tok-punct">:</span> <span class="tok-str">&quot;/home/arm/media/completed/&quot;</span>
+<span class="tok-key">EXTRAS_SUB</span><span class="tok-punct">:</span> <span class="tok-str">&quot;extras&quot;</span>
+<span class="tok-key">INSTALLPATH</span><span class="tok-punct">:</span> <span class="tok-str">&quot;/opt/arm/&quot;</span>
+<span class="tok-key">LOGPATH</span><span class="tok-punct">:</span> <span class="tok-str">&quot;/home/arm/logs/&quot;</span>
+<span class="tok-key">LOGLEVEL</span><span class="tok-punct">:</span> <span class="tok-str">&quot;INFO&quot;</span>
+<span class="tok-key">LOGLIFE</span><span class="tok-punct">:</span> <span class="tok-num">1</span>
+<span class="tok-key">DBFILE</span><span class="tok-punct">:</span> <span class="tok-str">&quot;/home/arm/db/arm.db&quot;</span>
+
+<span class="tok-comment"># Web UI</span>
+<span class="tok-key">WEBSERVER_IP</span><span class="tok-punct">:</span> x.x.x.x
+<span class="tok-key">WEBSERVER_PORT</span><span class="tok-punct">:</span> <span class="tok-num">8080</span>
+<span class="tok-key">UI_BASE_URL</span><span class="tok-punct">:</span> <span class="tok-str">&quot;&quot;</span>
+
+<span class="tok-comment"># MakeMKV &amp; HandBrake (Intel QuickSync Video presets)</span>
+<span class="tok-key">MAKEMKV_PERMA_KEY</span><span class="tok-punct">:</span> <span class="tok-str">&quot;&quot;</span>
+<span class="tok-key">RIPMETHOD</span><span class="tok-punct">:</span> <span class="tok-str">&quot;mkv&quot;</span>
+<span class="tok-key">DELRAWFILES</span><span class="tok-punct">:</span> <span class="tok-bool">false</span>
+<span class="tok-key">MAINFEATURE</span><span class="tok-punct">:</span> <span class="tok-bool">true</span>
+<span class="tok-key">DEST_EXT</span><span class="tok-punct">:</span> mkv
+<span class="tok-key">HB_PRESET_DVD</span><span class="tok-punct">:</span> <span class="tok-str">&quot;H.265 QSV 1080p&quot;</span>
+<span class="tok-key">HB_PRESET_BD</span><span class="tok-punct">:</span> <span class="tok-str">&quot;H.265 QSV 2160p 4K&quot;</span>
+<span class="tok-key">HB_ARGS_DVD</span><span class="tok-punct">:</span> <span class="tok-str">&quot;--subtitle scan -F --quality=22 --encoder-preset=quality&quot;</span>
+<span class="tok-key">HB_ARGS_BD</span><span class="tok-punct">:</span> <span class="tok-str">&quot;--subtitle scan -F --subtitle-burned --all-subtitles --all-audio --quality=22 --encoder-preset=quality&quot;</span>
+
+<span class="tok-comment"># Metadata API keys (replace with your own keys in config.yaml)</span>
+<span class="tok-comment"># OMDb: https://www.omdbapi.com/</span>
+<span class="tok-key">OMDB_API_KEY</span><span class="tok-punct">:</span> <span class="tok-str">&quot;your_omdb_api_key&quot;</span>
+<span class="tok-comment"># TMDb: https://www.themoviedb.org/documentation/api</span>
+<span class="tok-key">TMDB_API_KEY</span><span class="tok-punct">:</span> <span class="tok-str">&quot;your_tmdb_api_key&quot;</span>
+
+<span class="tok-comment"># Notifications</span>
+<span class="tok-key">NOTIFY_RIP</span><span class="tok-punct">:</span> <span class="tok-bool">true</span>
+<span class="tok-key">NOTIFY_TRANSCODE</span><span class="tok-punct">:</span> <span class="tok-bool">true</span>
+<span class="tok-key">NOTIFY_JOBID</span><span class="tok-punct">:</span> <span class="tok-bool">false</span>
+<span class="tok-key">APPRISE</span><span class="tok-punct">:</span> <span class="tok-str">&quot;/etc/arm/config/apprise.yaml&quot;</span></code></pre></div>
+<div class="code-block"><div class="code-header"><a class="code-label code-label-link" href="https://github.com/mariozaizar/home-lab/blob/main/guides/arm/qsv.sh" rel="noopener noreferrer">guides/arm/qsv.sh</a><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code>#!/bin/sh
+set -e
+
+# Verify whether HandBrakeCLI detects Intel QuickSync Video (qsv_h264 / qsv_h265)
+HandBrakeCLI --help | grep -A12 &quot;Select video encoder&quot;
+
+# Install Intel VA-API and MediaSDK drivers if QSV encoders are missing:
+# apt-get update
+# apt-get install -qqy intel-media-va-driver-non-free vainfo libmfx1 libmfx-tools</code></pre></div>
+<h2 id="host-prerequisites-intel-quicksync-qsv">Host Prerequisites &amp; Intel QuickSync (QSV)</h2>
+<p>Add the host user to the <code>video</code> and <code>render</code> groups for hardware transcoding:</p>
+<div class="code-block"><div class="code-header"><span class="code-label">sh</span><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code>sudo usermod -a -G video &lt;user&gt;
+sudo usermod -a -G render &lt;user&gt;</code></pre></div>
+<p>Verify that <code>HandBrakeCLI</code> detects <code>qsv_h264</code> and <code>qsv_h265</code>:</p>
+<div class="code-block"><div class="code-header"><span class="code-label">sh</span><button type="button" class="copy-btn" data-copy-code>Copy</button></div><pre><code>docker exec -it arm-rippers HandBrakeCLI --help | grep -A12 &quot;Select video encoder&quot;</code></pre></div>
+<p>If QSV encoders are missing, uncomment the startup <code>command:</code> in <code>arm.yaml</code> or install the Intel VA-API packages inside the container (<code>intel-media-va-driver-non-free</code>, <code>vainfo</code>, <code>libmfx1</code>, <code>libmfx-tools</code>).</p>
+<aside class="info-callout" aria-label="Notes"><p class="callout-title"><strong>Notes</strong></p><ul><li>Copy <code>config.example.yaml</code> to <code>config.yaml</code> and add your <code>OMDB_API_KEY</code> (<a href="https://www.omdbapi.com/" rel="noopener noreferrer">omdbapi.com</a>) and <code>TMDB_API_KEY</code> (<a href="https://www.themoviedb.org/documentation/api" rel="noopener noreferrer">themoviedb.org</a>).</li><li>Copy <code>apprise.example.yaml</code> to <code>apprise.yaml</code> to enable <code>ntfy</code>, Discord, or Telegram alerts.</li><li>Adjust <code>ARM_UID</code>, <code>ARM_GID</code>, and volume paths directly in <code>arm.yaml</code> for hosts like OpenMediaVault or ZimaBlade.</li></ul></aside>
+<h2 id="references">References</h2>
+<ul><li><a href="https://github.com/automatic-ripping-machine/automatic-ripping-machine/wiki/intel-qsv" rel="noopener noreferrer">ARM Intel QSV Wiki</a></li><li><a href="https://www.youtube.com/watch?v=wPWx6GISIhY" rel="noopener noreferrer">ARM Setup Walkthrough (YouTube)</a></li></ul>
+          <div class="guide-tags" aria-label="Tags"><span class="card-badge">media &amp; books</span><span class="card-badge">docker</span><span class="card-badge">dvd</span><span class="card-badge">bluray</span><span class="card-badge">qsv</span><span class="card-badge">handbrake</span><span class="card-badge">automaticrippingmachine</span></div>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-bar">
+        <p style="margin: 0;">&copy; 2026 <a href="https://www.mariozaizar.com/">Mario Zaizar</a></p>
+        <div class="footer-links">
+          <a class="icon-button" href="https://github.com/mariozaizar/home-lab" aria-label="GitHub repository" title="View on GitHub">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
